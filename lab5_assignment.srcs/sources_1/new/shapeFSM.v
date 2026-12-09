@@ -9,12 +9,16 @@ module shapeFSM #(
     )
     (
     input  wire iClk, iRst, 
-    input wire [5:0] iShapeSize,
+    input  wire [5:0] iShapeSize,
+    input  wire [9:0] iEnemyX, iEnemyY,
+    input  wire [34:0] iMap,
     input  wire iPushUp, iPushDown, iPushLeft, iPushRight, iPushShoot,
     output wire [9:0] oShapeX, oShapeY,
     output wire [7:0] oTurretAngle,
     output wire [9:0] oTurretX, oTurretY,
-    output wire [9:0] oBulletX, oBulletY
+    output wire [9:0] oBulletX, oBulletY,
+    output wire oBulletVisible,
+    output reg oHit
     );
         
     localparam sInit    = 3'b000;
@@ -100,9 +104,9 @@ module shapeFSM #(
 
   wire wFramePulse;
 
-  reg [9:0] r_oShapeX;  
+  reg  [9:0] r_oShapeX;  
 
-  reg [7:0] r_oTurretAngle;
+  reg  [7:0] r_oTurretAngle;
   reg  [9:0] r_oTurretX, r_oTurretY;
    
   wire [9:0] oGroundY;
@@ -130,14 +134,67 @@ module shapeFSM #(
   reg rBulletActive;
   reg signed [10:0] r_oBulletX, r_oBulletY; // singed => so it can go above the screen and come back
   reg signed [10:0] rVx, rVy;
+
+  
+// Collison detction
+wire signed [11:0] nextBulletX;
+wire signed [11:0] nextBulletY;
+
+assign nextBulletX = r_oBulletX + rVx;
+assign nextBulletY = r_oBulletY + rVy;
+
+function bullet_hits_tank;
+    input signed [11:0] x0, y0, x1, y1;
+    input [9:0] enemyX, enemyY;
+    input [5:0] tankSize;
+
+    integer left, right, top, bottom;
+    integer dx, dy;
+    integer c0, c1, c2, c3;
+
+    begin
+        left   = enemyX;
+        left   = left - 4;
+        right  = enemyX + tankSize - 1;
+        top    = enemyY;
+        top    = top - 4;
+        bottom = enemyY + tankSize / 2 - 1;
+
+        dx = x1 - x0;
+        dy = y1 - y0;
+
+        c0 = dx * (top - y0) - dy * (left - x0);
+        c1 = dx * (top - y0) - dy * (right - x0);
+        c2 = dx * (bottom - y0) - dy * (left - x0);
+        c3 = dx * (bottom - y0) - dy * (right - x0);
+
+        if ((x0 < left && x1 < left) || (x0 > right && x1 > right) || (y0 < top && y1 < top) || (y0 > bottom && y1 > bottom))
+            bullet_hits_tank = 0;
+
+        else if ((c0 > 0 && c1 > 0 && c2 > 0 && c3 > 0) || (c0 < 0 && c1 < 0 && c2 < 0 && c3 < 0))
+            bullet_hits_tank = 0;
+
+        else
+            bullet_hits_tank = 1;
+    end
+endfunction
+
+wire wHit;
+
+assign wHit = rBulletActive &&
+    bullet_hits_tank(
+        r_oBulletX, r_oBulletY, nextBulletX, nextBulletY, iEnemyX, iEnemyY, iShapeSize
+    );
+
+  
   wire [Bullet_bits:0] w_BulletFrameCounter;
-  
-  ground_y ground_y_inst(.iX(TankCenterX), .oGroundY(oGroundY));
-  
+  ground_y ground_y_inst(.iX(TankCenterX), .iMap(iMap), .oGroundY(oGroundY));
   
   
+
   always @(posedge iClk)
   begin
+    oHit <= 0;
     if (rFSM_current == sInit) begin
         r_oShapeX <= start_x;
         r_oTurretAngle <= 40;
@@ -146,7 +203,7 @@ module shapeFSM #(
         rVx <= 0;
         rVy <= 0;
         rBulletActive <= 0;
-        
+        oHit <= 0;
     end
    
     else if (wFramePulse) begin
@@ -175,7 +232,7 @@ module shapeFSM #(
                     r_oShapeX <= r_oShapeX - increase;
         end
         else if (rFSM_current == sPushRight) begin
-                if (r_oShapeX + increase <= 576) 
+                if (r_oShapeX + increase <= 640 - 4 - iShapeSize) 
                     r_oShapeX <=  r_oShapeX + increase;
         end
 
@@ -187,14 +244,28 @@ module shapeFSM #(
         end
         
         else if (rBulletActive) begin
-            if ((r_oBulletX < 0) || (r_oBulletX >= 640) || (r_oBulletY >= 480)) begin
-                rBulletActive <= 0;   
+            // Bullet hits the enemy tank
+            if (wHit) begin
+                oHit <= 1;
+                rBulletActive <= 0;
             end
-            r_oBulletX <= r_oBulletX + rVx;
-            r_oBulletY <= r_oBulletY + rVy;
-            rVy <= rVy + 1;
-        
+            // Bullet leaves the screen
+            else if ((nextBulletX < 0) ||
+                     (nextBulletX >= 640) ||
+                     (nextBulletY >= 480)) begin
+                rBulletActive <= 0;
+            end
+            // Continue the bullet trajectory
+            else begin
+                r_oBulletX <= nextBulletX;
+                r_oBulletY <= nextBulletY;
+                rVy <= rVy + 1;
+            end
         end
+
+
+
+        
         else begin
                 r_oBulletX <= r_oTurretX;
                 r_oBulletY <= r_oTurretY;
@@ -221,6 +292,7 @@ end
     assign oTurretY     = r_oTurretY;
     assign oBulletX = r_oBulletX[9:0]; // removing the bits that are for signed numbers
     assign oBulletY = r_oBulletY[9:0];
+    assign oBulletVisible = rBulletActive && (r_oBulletX >= 0) && (r_oBulletX < 640) && (r_oBulletY >= 0) && (r_oBulletY < 480);
   
 endmodule
 
