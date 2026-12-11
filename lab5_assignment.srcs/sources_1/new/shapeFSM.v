@@ -6,12 +6,16 @@ module shapeFSM #(
     )
     (
     input  wire iClk, iRst, 
-    input wire [5:0] iShapeSize,
+    input  wire [5:0] iShapeSize,
+    input  wire [34:0] iMap,
+    input  wire [9:0] iEnemyX, iEnemyY,
     input  wire iPushUp, iPushDown, iPushLeft, iPushRight, iPushShoot,
     output wire [9:0] oShapeX, oShapeY,
     output wire [7:0] oTurretAngle,
     output wire [9:0] oTurretX, oTurretY,
-    output wire [9:0] oBulletX, oBulletY
+    output wire [9:0] oBulletX, oBulletY,
+    output wire oBulletVisible,
+    output reg oHit
     );
         
     localparam sInit    = 3'b000;
@@ -97,9 +101,9 @@ module shapeFSM #(
 
   wire wFramePulse;
 
-  reg [9:0] r_oShapeX;  
+  reg  [9:0] r_oShapeX;  
 
-  reg [7:0] r_oTurretAngle;
+  reg  [7:0] r_oTurretAngle;
   reg  [9:0] r_oTurretX, r_oTurretY;
    
   wire [9:0] oGroundY;
@@ -125,13 +129,20 @@ module shapeFSM #(
   reg rBulletActive;
   reg signed [10:0] r_oBulletX, r_oBulletY; // singed => so it can go above the screen and come back
   reg signed [10:0] rVx, rVy;
+  wire wHit = rBulletActive &&
+              (r_oBulletX >= 0) && (r_oBulletY >= 0) &&
+              (r_oBulletX + 4 >= iEnemyX) &&
+              (r_oBulletX < iEnemyX + iShapeSize) &&
+              (r_oBulletY + 4 >= iEnemyY) &&
+              (r_oBulletY < iEnemyY + iShapeSize / 2);
   
-  ground_y ground_y_inst(.iX(TankCenterX), .oGroundY(oGroundY));
+  ground_y ground_y_inst(.iX(TankCenterX), .iMap(iMap), .oGroundY(oGroundY));
   
   
   
   always @(posedge iClk)
   begin
+      oHit <= 0;
     if (rFSM_current == sInit) begin
         r_oShapeX <= start_x;
         r_oTurretAngle <= 40;
@@ -169,7 +180,7 @@ module shapeFSM #(
                     r_oShapeX <= r_oShapeX - increase;
         end
         else if (rFSM_current == sPushRight) begin
-                if (r_oShapeX + increase <= 576) 
+                if (r_oShapeX + increase <= 606) 
                     r_oShapeX <=  r_oShapeX + increase;
         end
 
@@ -181,13 +192,18 @@ module shapeFSM #(
         end
         
         else if (rBulletActive) begin
-            if ((r_oBulletX < 0) || (r_oBulletX >= 640) || (r_oBulletY >= 480)) begin
-                rBulletActive <= 0;   
+            if (wHit) begin
+                oHit <= 1;
+                rBulletActive <= 0;
             end
-            r_oBulletX <= r_oBulletX + rVx;
-            r_oBulletY <= r_oBulletY + rVy;
-            rVy <= rVy + 1;
-        
+            else if ((r_oBulletX < 0) || (r_oBulletX >= 640) || (r_oBulletY >= 480)) begin
+                rBulletActive <= 0;
+            end
+            else begin
+                r_oBulletX <= r_oBulletX + rVx;
+                r_oBulletY <= r_oBulletY + rVy;
+                rVy <= rVy + 1;
+            end
         end
         else begin
                 r_oBulletX <= r_oTurretX;
@@ -215,6 +231,8 @@ end
     assign oTurretY     = r_oTurretY;
     assign oBulletX = r_oBulletX[9:0]; // removing the bits that are for signed numbers
     assign oBulletY = r_oBulletY[9:0];
-  
+    assign oBulletVisible = rBulletActive &&
+                        (r_oBulletX >= 0) && (r_oBulletX < 640) &&
+                        (r_oBulletY >= 0) && (r_oBulletY < 480);
 endmodule
 

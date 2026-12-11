@@ -21,7 +21,8 @@
       "dvi2rgb_0": "",
       "video_decoder_0": "",
       "xlconstant_1": "",
-      "player_2_Green": ""
+      "player_2_Green": "",
+      "terrain_generator_0": ""
     },
     "interface_ports": {
       "DDC": {
@@ -451,6 +452,11 @@
           "iRst": {
             "direction": "I"
           },
+          "iMap": {
+            "direction": "I",
+            "left": "34",
+            "right": "0"
+          },
           "oCountH": {
             "direction": "I",
             "left": "9",
@@ -526,6 +532,18 @@
             "left": "5",
             "right": "0"
           },
+          "iHit1": {
+            "direction": "I"
+          },
+          "iHit2": {
+            "direction": "I"
+          },
+          "iBullet1Visible": {
+            "direction": "I"
+          },
+          "iBullet2Visible": {
+            "direction": "I"
+          },
           "oBlue": {
             "direction": "O",
             "left": "7",
@@ -584,6 +602,21 @@
             "left": "5",
             "right": "0"
           },
+          "iMap": {
+            "direction": "I",
+            "left": "34",
+            "right": "0"
+          },
+          "iEnemyX": {
+            "direction": "I",
+            "left": "9",
+            "right": "0"
+          },
+          "iEnemyY": {
+            "direction": "I",
+            "left": "9",
+            "right": "0"
+          },
           "iPushUp": {
             "direction": "I"
           },
@@ -633,6 +666,12 @@
             "direction": "O",
             "left": "9",
             "right": "0"
+          },
+          "oBulletVisible": {
+            "direction": "O"
+          },
+          "oHit": {
+            "direction": "O"
           }
         }
       },
@@ -799,6 +838,21 @@
             "left": "5",
             "right": "0"
           },
+          "iMap": {
+            "direction": "I",
+            "left": "34",
+            "right": "0"
+          },
+          "iEnemyX": {
+            "direction": "I",
+            "left": "9",
+            "right": "0"
+          },
+          "iEnemyY": {
+            "direction": "I",
+            "left": "9",
+            "right": "0"
+          },
           "iPushUp": {
             "direction": "I"
           },
@@ -848,6 +902,52 @@
             "direction": "O",
             "left": "9",
             "right": "0"
+          },
+          "oBulletVisible": {
+            "direction": "O"
+          },
+          "oHit": {
+            "direction": "O"
+          }
+        }
+      },
+      "terrain_generator_0": {
+        "vlnv": "xilinx.com:module_ref:terrain_generator:1.0",
+        "ip_revision": "1",
+        "xci_name": "design_1_terrain_generator_0_0",
+        "xci_path": "ip\\design_1_terrain_generator_0_0\\design_1_terrain_generator_0_0.xci",
+        "inst_hier_path": "terrain_generator_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "terrain_generator",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "iClk": {
+            "direction": "I",
+            "parameters": {
+              "FREQ_HZ": {
+                "value": "25000000",
+                "value_src": "ip_prop"
+              },
+              "PHASE": {
+                "value": "0.0",
+                "value_src": "ip_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "/clk_wiz_0_clk_out1",
+                "value_src": "ip_prop"
+              }
+            }
+          },
+          "iRst": {
+            "direction": "I"
+          },
+          "oMap": {
+            "direction": "O",
+            "left": "34",
+            "right": "0"
           }
         }
       }
@@ -864,13 +964,15 @@
       "Net": {
         "ports": [
           "player_1_Blue/oShapeY",
-          "video_pattern_0/iShape1Y"
+          "video_pattern_0/iShape1Y",
+          "player_2_Green/iEnemyY"
         ]
       },
       "Net1": {
         "ports": [
           "player_1_Blue/oShapeX",
-          "video_pattern_0/iShape1X"
+          "video_pattern_0/iShape1X",
+          "player_2_Green/iEnemyX"
         ]
       },
       "TMDS_Clk_n_0_1": {
@@ -902,9 +1004,10 @@
           "clk_wiz_0/clk_25",
           "rgb2dvi_0/PixelClk",
           "video_timings_0/iClk",
-          "video_pattern_0/iClk",
           "player_1_Blue/iClk",
-          "player_2_Green/iClk"
+          "player_2_Green/iClk",
+          "video_pattern_0/iClk",
+          "terrain_generator_0/iClk"
         ]
       },
       "clk_wiz_0_clk_125": {
@@ -976,13 +1079,20 @@
       "iRst_0_1": {
         "ports": [
           "iRst",
-          "video_timings_0/iRst",
           "rgb2dvi_0/aRst",
           "dvi2rgb_0/aRst",
           "video_decoder_0/iRst",
-          "video_pattern_0/iRst",
+          "video_timings_0/iRst",
           "player_1_Blue/iRst",
-          "player_2_Green/iRst"
+          "player_2_Green/iRst",
+          "video_pattern_0/iRst",
+          "terrain_generator_0/iRst"
+        ]
+      },
+      "player_1_Blue_oBulletVisible": {
+        "ports": [
+          "player_1_Blue/oBulletVisible",
+          "video_pattern_0/iBullet1Visible"
         ]
       },
       "player_1_Blue_oBulletX": {
@@ -997,6 +1107,12 @@
           "video_pattern_0/iBullet1Y"
         ]
       },
+      "player_1_Blue_oHit": {
+        "ports": [
+          "player_1_Blue/oHit",
+          "video_pattern_0/iHit2"
+        ]
+      },
       "player_1_Blue_oTurretX": {
         "ports": [
           "player_1_Blue/oTurretX",
@@ -1009,6 +1125,12 @@
           "video_pattern_0/iTurret1Y"
         ]
       },
+      "player_2_Green_oBulletVisible": {
+        "ports": [
+          "player_2_Green/oBulletVisible",
+          "video_pattern_0/iBullet2Visible"
+        ]
+      },
       "player_2_Green_oBulletX": {
         "ports": [
           "player_2_Green/oBulletX",
@@ -1019,6 +1141,12 @@
         "ports": [
           "player_2_Green/oBulletY",
           "video_pattern_0/iBullet2Y"
+        ]
+      },
+      "player_2_Green_oHit": {
+        "ports": [
+          "player_2_Green/oHit",
+          "video_pattern_0/iHit1"
         ]
       },
       "player_2_Green_oTurretX": {
@@ -1060,13 +1188,23 @@
       "shapeFSM_1_oShapeX": {
         "ports": [
           "player_2_Green/oShapeX",
-          "video_pattern_0/iShape2X"
+          "video_pattern_0/iShape2X",
+          "player_1_Blue/iEnemyX"
         ]
       },
       "shapeFSM_1_oShapeY": {
         "ports": [
           "player_2_Green/oShapeY",
-          "video_pattern_0/iShape2Y"
+          "video_pattern_0/iShape2Y",
+          "player_1_Blue/iEnemyY"
+        ]
+      },
+      "terrain_generator_0_oMap": {
+        "ports": [
+          "terrain_generator_0/oMap",
+          "video_pattern_0/iMap",
+          "player_2_Green/iMap",
+          "player_1_Blue/iMap"
         ]
       },
       "video_decoder_0_oP1Shoot": {
@@ -1166,9 +1304,9 @@
       "xlconstant_0_dout": {
         "ports": [
           "iShapeSize/dout",
-          "video_pattern_0/iShapeSize",
           "player_1_Blue/iShapeSize",
-          "player_2_Green/iShapeSize"
+          "player_2_Green/iShapeSize",
+          "video_pattern_0/iShapeSize"
         ]
       },
       "xlconstant_1_dout": {

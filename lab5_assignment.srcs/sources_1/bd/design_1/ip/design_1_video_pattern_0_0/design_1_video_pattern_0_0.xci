@@ -64,6 +64,7 @@
       "ports": {
         "iClk": [ { "direction": "in" } ],
         "iRst": [ { "direction": "in" } ],
+        "iMap": [ { "direction": "in", "size_left": "34", "size_right": "0" } ],
         "oCountH": [ { "direction": "in", "size_left": "9", "size_right": "0" } ],
         "oCountV": [ { "direction": "in", "size_left": "9", "size_right": "0" } ],
         "iShape1X": [ { "direction": "in", "size_left": "9", "size_right": "0" } ],
@@ -79,6 +80,10 @@
         "iBullet2X": [ { "direction": "in", "size_left": "9", "size_right": "0" } ],
         "iBullet2Y": [ { "direction": "in", "size_left": "9", "size_right": "0" } ],
         "iShapeSize": [ { "direction": "in", "size_left": "5", "size_right": "0" } ],
+        "iHit1": [ { "direction": "in" } ],
+        "iHit2": [ { "direction": "in" } ],
+        "iBullet1Visible": [ { "direction": "in" } ],
+        "iBullet2Visible": [ { "direction": "in" } ],
         "oBlue": [ { "direction": "out", "size_left": "7", "size_right": "0" } ],
         "oGreen": [ { "direction": "out", "size_left": "7", "size_right": "0" } ],
         "oRed": [ { "direction": "out", "size_left": "7", "size_right": "0" } ],
@@ -86,5 +91,5 @@
       }
     }
   },
-  "checksum": "64f49f3d"
+  "checksum": "4385d624"
 }

@@ -16,11 +16,14 @@ module video_pattern #(
     parameter V_bits = $clog2(V_TOT)
     )(
     input wire iClk, iRst,
+    input wire [34:0] iMap,
     input wire [H_bits-1:0] oCountH,
     input wire [V_bits-1:0] oCountV,
     input wire [9:0] iShape1X, iShape1Y, iTurret1X, iTurret1Y, iBullet1X, iBullet1Y,
     input wire [9:0] iShape2X, iShape2Y, iTurret2X, iTurret2Y, iBullet2X, iBullet2Y,
     input wire [5:0] iShapeSize,
+    input wire iHit1, iHit2,
+    input wire iBullet1Visible, iBullet2Visible,
     output wire [7:0] oBlue,
     output wire [7:0] oGreen,
     output wire [7:0] oRed,
@@ -29,44 +32,55 @@ module video_pattern #(
     reg [7:0] r_oBlue;
     reg [7:0] r_oGreen;
     reg [7:0] r_oRed;
+    wire wHideTank1, wHideTank2;
+
+    hitFSM hitFSM_1 (
+        .iClk(iClk),
+        .iRst(iRst),
+        .iHit(iHit1),
+        .oHide(wHideTank1)
+    );
+    hitFSM hitFSM_2 (
+        .iClk(iClk),
+        .iRst(iRst),
+        .iHit(iHit2),
+        .oHide(wHideTank2)
+    );
     
     reg r_oActive;
     wire [9:0] rGroundY;
-    ground_y ground_y_inst(.iX(oCountH), .oGroundY(rGroundY));
-    
+    ground_y ground_y_inst(.iX(oCountH), .iMap(iMap), .oGroundY(rGroundY));    
     always @(posedge iClk) begin
         if ((oCountH < WIDTH) && (oCountV < HEIGHT)) begin  // <!!! anders tel je 1 pixel te veel <== beginnen tellen van nul
         // active writing gebied
             r_oActive <= 1;
-            if ((oCountH >= iShape1X && oCountH < iShape1X + iShapeSize) && (oCountV >= iShape1Y && oCountV < iShape1Y + iShapeSize/2)) begin
-                r_oRed <= 255;
+            if (!wHideTank1 && (oCountH >= iShape1X && oCountH < iShape1X + iShapeSize) && (oCountV >= iShape1Y && oCountV < iShape1Y + iShapeSize/2)) begin                r_oRed <= 255;
                 r_oGreen <= 0;
                 r_oBlue <= 255;   
             end
-            else if ((oCountH >= iShape2X && oCountH < iShape2X + iShapeSize) && (oCountV >= iShape2Y && oCountV < iShape2Y + iShapeSize/2)) begin
-                r_oRed <= 0;
+            else if (!wHideTank2 && (oCountH >= iShape2X && oCountH < iShape2X + iShapeSize) && (oCountV >= iShape2Y && oCountV < iShape2Y + iShapeSize/2)) begin                r_oRed <= 0;
                 r_oGreen <= 255;
                 r_oBlue <= 0;   
             end
-            else if ((oCountH >= iTurret1X && oCountH < iTurret1X + 6) &&
+            else if (!wHideTank1 && (oCountH >= iTurret1X && oCountH < iTurret1X + 6) &&
                      (oCountV >= iTurret1Y && oCountV < iTurret1Y + 6)) begin
                 r_oRed   <= 150;
                 r_oGreen <= 150;
                 r_oBlue  <= 255;
             end
-            else if ((oCountH >= iTurret2X && oCountH < iTurret2X + 6) &&
+            else if (!wHideTank2 && (oCountH >= iTurret2X && oCountH < iTurret2X + 6) &&
                      (oCountV >= iTurret2Y && oCountV < iTurret2Y + 6)) begin
                 r_oRed   <= 150;
                 r_oGreen <= 255;
                 r_oBlue  <= 150;
             end
-            else if ((oCountH >= iBullet1X && oCountH < iBullet1X + 5) &&
+            else if (iBullet1Visible && (oCountH >= iBullet1X && oCountH < iBullet1X + 5) &&
                      (oCountV >= iBullet1Y && oCountV < iBullet1Y + 5)) begin
                 r_oRed   <= 255;
                 r_oGreen <= 0;
                 r_oBlue  <= 0;
             end
-            else if ((oCountH >= iBullet2X && oCountH < iBullet2X + 5) &&
+            else if (iBullet2Visible && (oCountH >= iBullet2X && oCountH < iBullet2X + 5) &&
                      (oCountV >= iBullet2Y && oCountV < iBullet2Y + 5)) begin
                 r_oRed   <= 255;
                 r_oGreen <= 0;
